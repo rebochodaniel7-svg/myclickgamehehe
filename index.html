@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>XP Clicker Game</title>
+
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        background: radial-gradient(circle at center, #0a0a0a, #000);
+overflow: hidden;
+            color: white;
+            font-family: Arial;
+        }
+        #shop {
+    margin-top: 15px;
+    padding: 10px;
+    background: rgba(0,0,0,0.4);
+    border-radius: 10px;
+    box-shadow: 0 0 10px #f0f;
+}
+
+#shop h3 {
+    color: #0ff;
+}
+
+#shop button {
+    margin: 5px 0;
+    width: 100%;
+    font-size: 14px;
+}
+
+        .game {
+            text-align: center;
+            padding: 35px;
+            background: rgba(20, 20, 20, 0.9);
+            border-radius: 25px;
+            box-shadow: 0 0 25px #0ff, 0 0 60px #f0f;
+            border: 1px solid #0ff;
+            width: 300px;
+        }
+
+        h1 {
+            color: #0ff;
+            text-shadow: 0 0 10px #0ff;
+        }
+
+        button {
+            padding: 15px 25px;
+            font-size: 18px;
+            border: none;
+            border-radius: 12px;
+  background: linear-gradient(-45deg, #000, #0ff, #000, #f0f);
+background-size: 400% 400%;
+animation: bgMove 10s ease infinite;
+}
+
+}
+            color: black;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 0 15px #0ff, 0 0 30px #f0f;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            transform: scale(1.08);
+        }
+
+        .xp-bar {
+            width: 100%;
+            height: 15px;
+            background: #222;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 12px 0;
+            box-shadow: 0 0 10px #0ff;
+        }
+
+        .xp-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #0ff, #f0f);
+            transition: 0.3s;
+            #particles {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    overflow: hidden;
+    z-index: -1;
+}
+
+.particle {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    background: #0ff;
+    border-radius: 50%;
+    box-shadow: 0 0 10px #0ff;
+    animation: floatUp linear infinite;
+}
+
+@keyframes floatUp {
+    from {
+        transform: translateY(100vh);
+        opacity: 1;
+    }
+    to {
+        transform: translateY(-10vh);
+        opacity: 0;
+    }
+}
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="game">
+    <h1>XP Clicker 🎮</h1>
+
+    <p id="xp">XP: 0</p>
+    <p id="level">Level: 1</p>
+
+    <div class="xp-bar">
+        <div class="xp-fill"></div>
+    </div>
+
+    <button onclick="gainXP()">⚡ Click Me ⚡</button>
+    <div id="achievements">
+    <h3>🏆 Achievements</h3>
+    <ul id="achList"></ul>
+</div>
+<div id="shop">
+    <h3>🛒 Shop</h3>
+
+    <button onclick="buyClickPower()">+1 Click Power (Cost: 50 XP)</button>
+    <button onclick="buyAutoBoost()">+1 Auto XP (Cost: 100 XP)</button>
+
+    <p id="shopMsg"></p>
+</div>
+
+<script>
+    let clickPower = 10;
+let autoXPBoost = 1;
+let xp = parseInt(localStorage.getItem("xp")) || 0;
+let level = parseInt(localStorage.getItem("level")) || 1;
+
+function updateUI() {
+    document.getElementById("xp").innerText = "XP: " + xp;
+    document.getElementById("level").innerText = "Level: " + level;
+    document.querySelector(".xp-fill").style.width = (xp % 100) + "%";
+}
+
+function gainXP() {
+xp += clickPower;
+
+    if (xp >= 100) {
+        xp = 0;
+        level++;
+        alert("LEVEL UP 🔥 Now Level " + level);
+    }
+
+    localStorage.setItem("xp", xp);
+    localStorage.setItem("level", level);
+
+    updateUI();
+}
+
+// auto XP
+setInterval(function () {
+    xp += 1;
+
+    if (xp >= 100) {
+        xp = 0;
+        level++;
+        alert("LEVEL UP 🔥 Now Level " + level);
+    }
+
+    localStorage.setItem("xp", xp);
+    localStorage.setItem("level", level);
+
+    updateUI();
+}, 1000);
+
+
+
+updateUI();
+
+function createParticles() {
+    const container = document.getElementById("particles");
+
+    for (let i = 0; i < 25; i++) {
+        let p = document.createElement("div");
+        p.classList.add("particle");
+
+        p.style.left = Math.random() * 100 + "vw";
+        p.style.animationDuration = (3 + Math.random() * 5) + "s";
+        p.style.opacity = Math.random();
+
+        container.appendChild(p);
+    }
+}
+
+createParticles();
+function buyClickPower() {
+    if (xp >= 50) {
+        xp -= 50;
+        clickPower += 5;
+        document.getElementById("shopMsg").innerText = "Click power upgraded! ⚡";
+    } else {
+        document.getElementById("shopMsg").innerText = "Not enough XP 😢";
+    }
+    updateUI();
+}
+
+function buyAutoBoost() {
+    if (xp >= 100) {
+        xp -= 100;
+        autoXPBoost += 1;
+        document.getElementById("shopMsg").innerText = "Auto XP upgraded! 🔥";
+    } else {
+        document.getElementById("shopMsg").innerText = "Not enough XP 😢";
+    }
+    updateUI();
+}
+</script>
+
+</body>
+</html>
